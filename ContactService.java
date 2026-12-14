@@ -1,6 +1,10 @@
+
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ContactService {
+
     // Store contacts using contactId as the key
     private HashMap<String, Contact> contacts = new HashMap<>();
 
@@ -20,47 +24,78 @@ public class ContactService {
         contacts.remove(contactId);
     }
 
-    // Update first name
-    public void updateFirstName(String contactId, String firstName) {
+    // Update a contact field using one reusable method
+    public void updateContact(String contactId, String field, String newValue) {
         Contact contact = contacts.get(contactId);
-        if (contact != null) {
-            contact.setFirstName(firstName);
-        } else {
+
+        if (contact == null) {
             throw new IllegalArgumentException("Contact ID does not exist");
+        }
+
+        if (field == null) {
+            throw new IllegalArgumentException("Field cannot be null");
+        }
+
+        switch (field) {
+            case "firstName":
+                contact.setFirstName(newValue);
+                break;
+
+            case "lastName":
+                contact.setLastName(newValue);
+                break;
+
+            case "phone":
+                contact.setPhone(newValue);
+                break;
+
+            case "address":
+                contact.setAddress(newValue);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid contact field");
         }
     }
 
-    // Update last name
-    public void updateLastName(String contactId, String lastName) {
-        Contact contact = contacts.get(contactId);
-        if (contact != null) {
-            contact.setLastName(lastName);
-        } else {
-            throw new IllegalArgumentException("Contact ID does not exist");
+    // Search contacts by first name, last name, or phone number
+    public List<Contact> searchContacts(String searchTerm) {
+
+        if (searchTerm == null) {
+            throw new IllegalArgumentException("Search term cannot be null");
         }
+
+        String normalizedTerm = searchTerm.trim().toLowerCase();
+
+        List<Contact> matchingContacts = new ArrayList<>();
+
+        // Return an empty list if the search is blank
+        if (normalizedTerm.isEmpty()) {
+            return matchingContacts;
+        }
+
+        // Loop through all stored contacts
+        for (Contact contact : contacts.values()) {
+
+            boolean matchesFirstName =
+                    contact.getFirstName().toLowerCase().contains(normalizedTerm);
+
+            boolean matchesLastName =
+                    contact.getLastName().toLowerCase().contains(normalizedTerm);
+
+            boolean matchesPhone =
+                    contact.getPhone().contains(normalizedTerm);
+
+            // Add contact if any field matches
+            if (matchesFirstName || matchesLastName || matchesPhone) {
+                matchingContacts.add(contact);
+            }
+        }
+
+        return matchingContacts;
     }
 
-    // Update phone number
-    public void updatePhone(String contactId, String phone) {
-        Contact contact = contacts.get(contactId);
-        if (contact != null) {
-            contact.setPhone(phone);
-        } else {
-            throw new IllegalArgumentException("Contact ID does not exist");
-        }
-    }
-
-    // Update address
-    public void updateAddress(String contactId, String address) {
-        Contact contact = contacts.get(contactId);
-        if (contact != null) {
-            contact.setAddress(address);
-        } else {
-            throw new IllegalArgumentException("Contact ID does not exist");
-        }
-    }
-
-    // Optional: Get contact (useful for testing)
+    // Get contact by ID (useful for testing)
     public Contact getContact(String contactId) {
         return contacts.get(contactId);
     }
